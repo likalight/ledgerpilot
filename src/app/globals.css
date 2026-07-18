@@ -1,0 +1,269 @@
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+/* ============================================================
+   Retia design tokens (ported from Retia Design System handoff)
+   ============================================================ */
+:root {
+  /* Paper */
+  --paper-0: #FAF6EE;
+  --paper-1: #F1ECE1;
+  --paper-2: #E8E2D4;
+  --paper-3: #DED7C6;
+  /* Ink */
+  --ink-0: #17130D;
+  --ink-1: #2A251C;
+  --ink-2: #514A3C;
+  --ink-3: #6A6356;
+  --ink-4: #8C8467;
+  /* Console */
+  --panel-0: #0F0D09;
+  --panel-1: #1A1712;
+  --panel-2: #262119;
+  --panel-ink: #D9D3C5;
+  --panel-ink-muted: #9B9483;
+  --panel-ink-faint: #7D766A;
+  /* States (earthy) */
+  --state-trusted: #2C5A4E;
+  --state-candidate: #4E7A5B;
+  --state-stale: #8C8467;
+  --state-contested: #B07A22;
+  --state-quarantined: #A23B2C;
+  --state-restricted: #7A2E2E;
+  --state-trusted-tint: #DCE6E0;
+  --state-candidate-tint: #E0E8DF;
+  --state-stale-tint: #E7E3D6;
+  --state-contested-tint: #EFE4CB;
+  --state-quarantined-tint: #EFDAD2;
+  --state-restricted-tint: #EBD7D2;
+  /* Accents */
+  --accent-sage: #5E9B79;
+  --syntax-key: #9DBFA9;
+  --syntax-string: #E0B872;
+  /* Lines */
+  --line-strong: rgba(23, 19, 13, 0.22);
+  --line-0: rgba(23, 19, 13, 0.16);
+  --line-1: rgba(23, 19, 13, 0.10);
+  --line-2: rgba(23, 19, 13, 0.06);
+  --line-panel: rgba(217, 211, 197, 0.16);
+  --focus-ring: #2C5A4E;
+  /* Type */
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Archivo', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
+  /* Effects */
+  --shadow-card: 0 1px 2px rgba(23, 19, 13, 0.06), 0 18px 50px -28px rgba(23, 19, 13, 0.35);
+  --shadow-raised: 0 2px 4px rgba(23, 19, 13, 0.08), 0 24px 60px -30px rgba(23, 19, 13, 0.42);
+  --shadow-panel: inset 0 1px 0 rgba(217, 211, 197, 0.04), 0 24px 64px -36px rgba(0, 0, 0, 0.8);
+  --inset-field: inset 0 1px 2px rgba(23, 19, 13, 0.06);
+  --grid-line: rgba(23, 19, 13, 0.045);
+  --bg-grid:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-color: color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+}
+
+body {
+  background: var(--paper-1);
+  color: var(--ink-0);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+::selection { background: var(--state-trusted); color: var(--paper-0); }
+
+/* ============================================================
+   LedgerPilot component classes (Retia idiom)
+   ============================================================ */
+
+/* Substrate grid canvas */
+.lp-grid-bg {
+  background-image: var(--bg-grid);
+  background-size: 34px 34px;
+}
+
+/* Editorial display headings */
+.lp-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.06;
+}
+
+/* UPPERCASE mono eyebrow label */
+.lp-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-4);
+}
+
+.lp-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+/* Cards: hairline first, quiet warm shadow */
+.lp-card {
+  background: var(--paper-0);
+  border: 1px solid var(--line-1);
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+}
+
+.lp-card-flat {
+  background: var(--paper-0);
+  border: 1px solid var(--line-1);
+  border-radius: 2px;
+}
+
+/* Dark console panel (copilot) */
+.lp-panel {
+  background: var(--panel-0);
+  color: var(--panel-ink);
+  border: 1px solid var(--panel-2);
+  border-radius: 4px;
+  box-shadow: var(--shadow-panel);
+}
+
+/* Buttons */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 2px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: var(--t-color);
+  white-space: nowrap;
+}
+.lp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.lp-btn-primary { background: var(--ink-0); color: var(--paper-0); }
+.lp-btn-primary:hover:not(:disabled) { background: var(--ink-1); }
+.lp-btn-secondary { background: transparent; color: var(--ink-0); border-color: var(--line-0); }
+.lp-btn-secondary:hover:not(:disabled) { background: var(--paper-2); }
+.lp-btn-danger { background: transparent; color: var(--state-restricted); border-color: var(--line-0); }
+.lp-btn-danger:hover:not(:disabled) { background: var(--state-restricted-tint); }
+.lp-btn-sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+
+/* Inputs */
+.lp-input, .lp-select, .lp-textarea {
+  width: 100%;
+  background: var(--paper-2);
+  border: 1px solid var(--line-1);
+  border-radius: 2px;
+  box-shadow: var(--inset-field);
+  padding: 7px 10px;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  color: var(--ink-0);
+  transition: var(--t-color);
+}
+.lp-input:focus, .lp-select:focus, .lp-textarea:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -1px;
+  background: var(--paper-0);
+}
+.lp-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+
+/* State chips — pill radius reserved for chips only */
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+.lp-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.lp-chip-trusted { background: var(--state-trusted-tint); color: var(--state-trusted); }
+.lp-chip-candidate { background: var(--state-candidate-tint); color: var(--state-candidate); }
+.lp-chip-stale { background: var(--state-stale-tint); color: var(--state-stale); }
+.lp-chip-contested { background: var(--state-contested-tint); color: var(--state-contested); }
+.lp-chip-quarantined { background: var(--state-quarantined-tint); color: var(--state-quarantined); }
+.lp-chip-restricted { background: var(--state-restricted-tint); color: var(--state-restricted); }
+
+/* Tables: radius 0, hairline rows, tight density */
+.lp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.lp-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-4);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-0);
+}
+.lp-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-2);
+  vertical-align: top;
+}
+.lp-table tr:hover td { background: var(--paper-0); }
+.lp-table .num { font-family: var(--font-mono); font-size: 12.5px; text-align: right; white-space: nowrap; }
+
+/* Sidebar nav */
+.lp-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 2px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: var(--t-color);
+  border-left: 2px solid transparent;
+}
+.lp-nav-item:hover { background: var(--paper-2); color: var(--ink-0); }
+.lp-nav-item.active {
+  background: var(--paper-0);
+  color: var(--ink-0);
+  border-left-color: var(--state-trusted);
+}
+
+/* Key-value rows */
+.lp-kv { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line-2); font-size: 13.5px; }
+.lp-kv dt { color: var(--ink-3); }
+.lp-kv dd { font-family: var(--font-mono); font-size: 12.5px; text-align: right; }
+
+/* Console/mono block on dark panel */
+.lp-console-text { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; }
+
+a { transition: var(--t-color); }

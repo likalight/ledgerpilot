@@ -1,0 +1,229 @@
+// LedgerPilot — Prisma schema
+// NOTE (MVP): provider is SQLite so the app runs locally with zero external
+// services. TODO(production): switch provider to "postgresql", change Float
+// money fields to Decimal @db.Decimal(12, 2) and String json fields to Json.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships BusinessMember[]
+}
+
+model Business {
+  id                    String  @id @default(cuid())
+  name                  String
+  uen                   String?
+  gstRegistered         Boolean @default(false)
+  gstRegistrationNumber String?
+  peppolId              String?
+  businessType          String?
+  industry              String?
+  baseCurrency          String  @default("SGD")
+  fiscalYearStartMonth  Int     @default(1)
+  manualCashBalance     Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members          BusinessMember[]
+  documents        Document[]
+  invoices         Invoice[]
+  bills            Bill[]
+  bankTransactions BankTransaction[]
+  reconciliations  Reconciliation[]
+  auditLogs        AuditLog[]
+  reminders        Reminder[]
+  copilotMessages  CopilotMessage[]
+}
+
+model BusinessMember {
+  id         String @id @default(cuid())
+  userId     String
+  businessId String
+  role       String @default("owner")
+
+  user     User     @relation(fields: [userId], references: [id])
+  business Business @relation(fields: [businessId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, businessId])
+}
+
+model Document {
+  id         String @id @default(cuid())
+  businessId String
+  fileName   String
+  fileUrl    String
+  mimeType   String
+  fileSize   Int?
+  status     String @default("uploaded") // uploaded|processing|extracted|needs_review|approved|rejected
+  docType    String @default("unknown")
+
+  extractedText  String?
+  extractionJson String? // JSON string (TODO(production): Json type on Postgres)
+  confidence     Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business Business  @relation(fields: [businessId], references: [id])
+  invoices Invoice[]
+  bills    Bill[]
+}
+
+model Invoice {
+  id         String  @id @default(cuid())
+  businessId String
+  documentId String?
+
+  customerName  String
+  customerUen   String?
+  invoiceNumber String?
+  issueDate     DateTime?
+  dueDate       DateTime?
+  currency      String    @default("SGD")
+
+  subtotal    Float @default(0)
+  gstAmount   Float @default(0)
+  totalAmount Float @default(0)
+
+  status       String @default("draft") // draft|sent|viewed|paid|overdue|cancelled
+  gstTreatment String @default("unknown")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business        Business         @relation(fields: [businessId], references: [id])
+  document        Document?        @relation(fields: [documentId], references: [id])
+  reminders       Reminder[]
+  reconciliations Reconciliation[]
+}
+
+model Bill {
+  id         String  @id @default(cuid())
+  businessId String
+  documentId String?
+
+  supplierName String
+  supplierUen  String?
+  billNumber   String?
+  issueDate    DateTime?
+  dueDate      DateTime?
+  currency     String    @default("SGD")
+
+  category    String?
+  subtotal    Float @default(0)
+  gstAmount   Float @default(0)
+  totalAmount Float @default(0)
+
+  paymentStatus String @default("unpaid") // unpaid|paid
+  gstTreatment  String @default("unknown")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business        Business         @relation(fields: [businessId], references: [id])
+  document        Document?        @relation(fields: [documentId], references: [id])
+  reconciliations Reconciliation[]
+}
+
+model BankTransaction {
+  id         String @id @default(cuid())
+  businessId String
+
+  date        DateTime
+  description String
+  amount      Float
+  currency    String   @default("SGD")
+  type        String?
+  reference   String?
+
+  matchStatus String @default("unmatched") // unmatched|suggested|matched
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business        Business         @relation(fields: [businessId], references: [id])
+  reconciliations Reconciliation[]
+}
+
+model Reconciliation {
+  id                String  @id @default(cuid())
+  businessId        String
+  bankTransactionId String
+  invoiceId         String?
+  billId            String?
+  confidence        Float
+  status            String  @default("suggested") // suggested|approved|rejected
+  reason            String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business        Business        @relation(fields: [businessId], references: [id])
+  bankTransaction BankTransaction @relation(fields: [bankTransactionId], references: [id])
+  invoice         Invoice?        @relation(fields: [invoiceId], references: [id])
+  bill            Bill?           @relation(fields: [billId], references: [id])
+}
+
+model Reminder {
+  id         String @id @default(cuid())
+  businessId String
+  invoiceId  String
+
+  tone    String // polite|firm|final
+  subject String?
+  body    String
+  status  String  @default("draft") // draft|sent
+  channel String  @default("email")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id])
+  invoice  Invoice  @relation(fields: [invoiceId], references: [id])
+}
+
+model AuditLog {
+  id         String @id @default(cuid())
+  businessId String
+
+  actorType  String // user|ai|system
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  beforeJson String?
+  afterJson  String?
+  reason     String?
+
+  createdAt DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id])
+}
+
+model CopilotMessage {
+  id         String   @id @default(cuid())
+  businessId String
+  role       String // user|assistant
+  content    String
+  citations  String? // JSON string of cited record refs
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id])
+}
